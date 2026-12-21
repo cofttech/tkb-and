@@ -1,0 +1,6 @@
+numpy>=1.24
+pandas>=2.0
+scipy>=1.10
+scikit-learn>=1.2
+pyarrow>=12
+openai>=1.0    # only needed to embed titles and venues that are not in the cache
