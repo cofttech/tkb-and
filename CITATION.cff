@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the paper."
+title: "TKB-AND: temporal knowledge-based evidence fusion for author name disambiguation without the number of authors"
+authors:
+  - family-names: Waqas
+    given-names: Humaira
+  - family-names: Rehman
+    given-names: Zoobia
+  - family-names: Ali
+    given-names: Zulfiqar
+  - family-names: Khan
+    given-names: Faridoon
+  - family-names: Ihsan
+    given-names: Imran
+version: 1.0.0
+license: MIT
