@@ -1,0 +1,30 @@
+{
+  "stages_1_4": {
+    "stage1": "within each publication year: >= 2 shared coauthors AND affiliation cosine >= 0.8 (>= 2 coauthors if an affiliation is missing)",
+    "stage2": "year by year, each yearly cluster joins its best earlier cluster under the Stage-1 rule (t = 0.8)",
+    "stage3": "any two clusters: >= 1 shared coauthor AND affiliation cosine >= 0.8 (>= 2 coauthors if an affiliation is missing)",
+    "stage4": "all four agree: >= 1 shared coauthor, affiliation >= 0.7, title centroid cosine >= 0.8, venue cosine >= 0.8",
+    "S1_T": 0.8, "S2_T": 0.8, "S3_T": 0.8, "S4_AFF": 0.7, "S4_X": 0.8
+  },
+  "variant_layers": {
+    "coauthor": {"exact": "same string", "close": "same name in any order", "loose": "initial with a single full form in the block"},
+    "affiliation": {"close": 0.9, "loose": 0.8},
+    "venue": {"close": "same normalised name or cosine >= 0.98", "loose": "cosine >= 0.95"}
+  },
+  "masses": {
+    "coauthor": "m(S) = 0.8 * min(1, s / 2), s = sum over shared coauthors of layer weight x temporal weight x common-name weight",
+    "coauthor_layer_weights": {"exact": 1.0, "close": 0.75, "loose": 0.4},
+    "affiliation_S": {"exact": 0.6, "close": 0.5, "loose": 0.3, "far_years_factor": 0.5},
+    "affiliation_D": {"mass": 0.5, "same_year_generic_free_cosine_below": 0.3},
+    "venue_S": {"exact_or_close": 0.3, "loose": 0.15},
+    "title": {"cos>=0.6": "S 0.3", "cos>=0.45": "S 0.15", "cos<0.25": "D 0.3"},
+    "missing_evidence": "all mass to Theta"
+  },
+  "temporal_coauthor_weight": {"gap<=2": 1.0, "OP1 (hard)": {"gap 3-4": 0.25, "gap>4": 0.0}, "OP2 (soft)": {"gap 3-4": 0.5, "gap>4": 0.25}},
+  "common_name_weight": {"weight": 0.5, "name key found in more than N blocks of the dataset": 3},
+  "combination": "Yager's rule (conflict to Theta)",
+  "merge_condition": {"Bel(S) >= theta": true, "delta (max Bel(D))": 0.2, "coauthor or affiliation must support S": true},
+  "operating_points": {"OP1": {"rule": "TW_HARD+CN", "theta": 0.66}, "OP2": {"rule": "TW_SOFT+CN", "theta": 0.38}},
+  "calibration": "all values chosen on 100 AMiner-18 training names (seed 42) and transferred unchanged; the re-tuned protocol changes theta only (5-fold x 20-repeat CV over names; LAGOS-AND: 1,000-block sample)",
+  "embeddings": "OpenAI text-embedding-3-small (1536 dimensions) of titles and of normalised venue names"
+}
