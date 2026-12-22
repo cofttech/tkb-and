@@ -12,5 +12,9 @@ authors:
     given-names: Faridoon
   - family-names: Ihsan
     given-names: Imran
-version: 1.0.0
+  - family-names: Fotouhi
+    given-names: Hossein
+  - family-names: Alshammari
+    given-names: Ahmad
+version: 1.1.0
 license: MIT
