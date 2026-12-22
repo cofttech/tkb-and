@@ -1,10 +1,9 @@
 # TKB-AND
 
-Code for **"TKB-AND: temporal knowledge-based evidence fusion for author name disambiguation without the number of
-authors"** (Waqas et al., under review).
+Code for **"TKB-AND: A Training-Free Temporal Evidence Fusion Framework for Author Name Disambiguation"** (Waqas et al., under review).
 
-TKB-AND clusters the publications of an ambiguous name without model training and without the true number of
-authors. Its parameters were calibrated once on 100 AMiner training names and are transferred unchanged to the other
+TKB-AND clusters the publications of an ambiguous name without task-specific model training and without the true number
+of authors (it uses pretrained text embeddings). Its parameters were calibrated once on 100 AMiner training names and are transferred unchanged to the other
 datasets.
 
 * **Stages 1–4** build precise clusters with joint rules on coauthors and affiliations, starting within each
@@ -47,7 +46,7 @@ the paper are listed in [`blocks/`](blocks/):
 | `arnetminer.txt` | 109 | complete dataset |
 | `kisti.txt` | 738 | eligible KISTI blocks |
 | `lagos.txt` | 7,914 | test-split blocks with ≥ 5 publications and ≥ 2 authors |
-| `lagos_sample.txt` | 1,000 | sample (seed 42) used only to choose θ under the re-tuned protocol |
+| `lagos_sample.txt` | 1,000 | sample (seed 42) used only to choose θ under the re-tuned protocol; the re-tuned results are reported on the other 6,914 blocks |
 
 ### Title and venue vectors
 
@@ -70,9 +69,10 @@ example, the 162,229 LAGOS-AND titles cost about 0.08 USD).
 | Time and memory per block | `python scripts/reproduce.py runtime --aminer-zip ... --emb emb/` |
 | Comparison with MHCF | `python scripts/reproduce.py mhcf --arnetminer-dir ... --emb emb/` |
 
-Results are written to `results/`. Each summary reports pairwise macro P (over blocks with predicted pairs) and R
+Results are written to `results/`. Each summary also gives the number of blocks without predicted pairs (`no_pred_pairs`), which are left out of macro P, and macro P when they
+count as zero (`P_zero`). It reports pairwise macro P (over blocks with predicted pairs) and R
 (over blocks with true pairs), F1 as the harmonic mean of macro P and R **and** as the mean of the per-name F1 (the
-aggregation used by most compared studies), and micro B-cubed bP, bR, bF.
+values of most compared studies are consistent with this aggregation), and micro B-cubed bP, bR, bF.
 
 `results/mhcf_arnetminer_per_name.csv` holds the per-name MHCF results on ArnetMiner (Table A.26 of Liaquat, 2024),
 used for the MHCF comparison.
