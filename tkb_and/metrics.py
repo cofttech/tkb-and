@@ -43,14 +43,16 @@ def per_name_f1(df):
 
 def aggregate(df):
     """Macro P (blocks with predicted pairs), macro R (blocks with true pairs), their harmonic mean, the mean of the
-    per-name F1, and micro B-cubed bP, bR, bF over all publications."""
+    per-name F1, and micro B-cubed bP, bR, bF over all publications. `no_pred_pairs` counts the blocks left out of macro P
+    because no two publications were placed together; `P_zero` is macro P when these blocks count as zero."""
     P_ = np.where(df.TP + df.FP > 0, df.P, np.nan)
     R_ = np.where(df.TP + df.FN > 0, df.R, np.nan)
     mP, mR = float(np.nanmean(P_)), float(np.nanmean(R_))
     bP, bR = df.b3_sp.sum() / df.n.sum(), df.b3_sr.sum() / df.n.sum()
     return dict(P=mP, R=mR, F1_harmonic=2 * mP * mR / (mP + mR) if mP + mR else 0.0,
                 F1_mean_per_name=float(np.nanmean(per_name_f1(df))),
-                bP=bP, bR=bR, bF=2 * bP * bR / (bP + bR) if bP + bR else 0.0, blocks=int(len(df)))
+                bP=bP, bR=bR, bF=2 * bP * bR / (bP + bR) if bP + bR else 0.0, blocks=int(len(df)),
+                no_pred_pairs=int(np.isnan(P_).sum()), P_zero=float(np.nan_to_num(P_).mean()))
 
 
 def bootstrap(df, other=None, n_resamples=5000, seed=42):
