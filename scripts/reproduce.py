@@ -82,15 +82,18 @@ def cmd_main(args):
     S = summary(rows); S["protocol"] = "transfer"
     out = [S]
     if args.retune:
-        if args.data == "lagos":     # theta chosen on the 1,000-block sample only, applied to all blocks
+        if args.data == "lagos":     # theta chosen on the 1,000-block sample only; main result = the other 6,914 blocks
             sm, sp = load(args, "lagos_sample")
+            in_sample = set(sm.name.unique())
             sbl = prepare_blocks(sm, sp, stage4_labels(sm, sp, st), st)
             for op, cfg in OPERATING_POINTS.items():
                 g = grid_rows(*sbl, cfg["rule"])
                 gg = pd.DataFrame([(th, *list(aggregate(x).values())[:3]) for th, x in g.groupby("theta")], columns=["theta", "P", "R", "F1"])
                 th = pick_theta(gg, op)
                 _, _, r2 = run_dataset(df, persons, st, ops=(op,), thetas={op: th}, blocks=bl)
-                s2 = summary([r for r in r2 if r["setting"] == op]); s2["protocol"] = f"re-tuned (theta {th})"; out.append(s2)
+                r2 = [r for r in r2 if r["setting"] == op]
+                for tag, rr in [("blocks not used to choose theta", [r for r in r2 if r["name"] not in in_sample]), ("all blocks", r2)]:
+                    s2 = summary(rr); s2["protocol"] = f"re-tuned (theta {th}), {tag}"; out.append(s2)
         else:                        # 5-fold x 20-repeat cross-validation over the names of the dataset
             for op, cfg in OPERATING_POINTS.items():
                 cv = cv_retune(grid_rows(*bl, cfg["rule"]), op)
